@@ -1,19 +1,25 @@
 workflows:
-  ios-build:
-    name: VHZ iOS Build
+  ios-unsigned:
+    name: VHZ CHEATS - Test Build
     max_build_duration: 60
     instance_type: mac_mini_m2
     environment:
       xcode: latest
-      ios_signing:
-        distribution_type: development
-        bundle_identifier: com.vhz.cheats
     scripts:
-      - name: Build IPA
+      - name: Locate Xcode project
         script: |
-          xcodebuild -project VHZCheats.xcodeproj \
+          find . -name "*.xcodeproj" -o -name "*.xcworkspace"
+          xcodebuild -list -project VHZCheats.xcodeproj
+      - name: Build unsigned app
+        script: |
+          xcodebuild \
+            -project VHZCheats.xcodeproj \
             -scheme VHZCheats \
             -configuration Release \
             -sdk iphoneos \
-            -archivePath build/VHZ.xcarchive \
-            archive
+            -derivedDataPath build \
+            CODE_SIGNING_ALLOWED=NO \
+            build
+    artifacts:
+      - build/Build/Products/Release-iphoneos/*.app
+      - /tmp/xcodebuild_logs/*.log
